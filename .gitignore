@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+backend/venv/
+.env
+*.log
+backend/media/
+backend/staticfiles/
+backend/logs/
+logs/
+
+# Node
+node_modules/
+frontend/node_modules/
+tools/node_modules/
+.next/
+frontend/.next/
+.env.local
+frontend/.env.local
+backend/.env
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS / misc
+*.zip
+*.exe
+.DS_Store
+Thumbs.db

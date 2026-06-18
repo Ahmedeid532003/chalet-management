@@ -1,0 +1,53 @@
+# Render Blueprint — نشر مجاني كامل (Backend + Frontend + PostgreSQL)
+# https://render.com/docs/blueprint-spec
+#
+# بعد ربط المستودع على Render: Dashboard → New → Blueprint → اختر هذا الملف
+# ثم عدّل CORS_ALLOWED_ORIGINS و BACKEND_URL حسب الروابط الفعلية
+
+databases:
+  - name: chalet-db
+    plan: free
+    databaseName: chalet_management
+    user: chalet
+
+services:
+  - type: web
+    name: chalet-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: python manage.py migrate --noinput && python manage.py collectstatic --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT
+    healthCheckPath: /api/docs/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: chalet-db
+          property: connectionString
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: ALLOWED_HOSTS
+        value: ".onrender.com"
+
+  - type: web
+    name: chalet-frontend
+    runtime: node
+    plan: free
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    startCommand: npm run start -- -p $PORT
+    envVars:
+      - key: NODE_VERSION
+        value: "20"
+      - key: NEXT_PUBLIC_API_URL
+        value: /api/v1
+      - key: BACKEND_URL
+        sync: false
